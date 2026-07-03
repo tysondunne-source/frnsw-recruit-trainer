@@ -185,3 +185,8 @@ select {
   font-size: 13px;
   line-height: 1.5;
 }
+.document-link {
+    display: block;
+    text-decoration: none;
+    color: white;
+}

@@ -9,6 +9,10 @@ let state = {
   phoneticDirection: "letter-to-word"
 };
 
+function randomItem(items) {
+  return items[Math.floor(Math.random() * items.length)];
+}
+
 function renderHome() {
   app.innerHTML = `
     <div class="app">
@@ -29,6 +33,11 @@ function renderHome() {
           <div class="module-subtitle">Letter to word recall</div>
         </button>
 
+        <button class="module-card" onclick="renderDocuments()">
+          <div class="module-title">📁 Documents</div>
+          <div class="module-subtitle">Quick reference PDFs</div>
+        </button>
+
         <button class="module-card" disabled>
           <div class="module-title">📖 Acronyms</div>
           <div class="module-subtitle">Coming next</div>
@@ -42,6 +51,13 @@ function renderHome() {
   `;
 }
 
+/* ---------------- STATIONS ---------------- */
+
+function startStations() {
+  state.module = "stations";
+  nextStation();
+}
+
 function getStationPool() {
   let min = 1;
   let max = 20;
@@ -52,19 +68,10 @@ function getStationPool() {
   if (state.range === "81-100") [min, max] = [81, 100];
   if (state.range === "all") [min, max] = [1, 100];
 
-  return STATIONS.filter(s => {
-    const n = Number(s.number);
+  return STATIONS.filter(station => {
+    const n = Number(station.number);
     return n >= min && n <= max;
   });
-}
-
-function randomItem(items) {
-  return items[Math.floor(Math.random() * items.length)];
-}
-
-function startStations() {
-  state.module = "stations";
-  nextStation();
 }
 
 function nextStation() {
@@ -150,12 +157,6 @@ function renderStations() {
   `;
 }
 
-function reveal() {
-  state.revealed = true;
-  if (state.module === "stations") renderStations();
-  if (state.module === "phonetic") renderPhonetic();
-}
-
 function changeRange(value) {
   state.range = value;
   nextStation();
@@ -165,6 +166,8 @@ function changeDirection(value) {
   state.direction = value;
   nextStation();
 }
+
+/* ---------------- PHONETIC ---------------- */
 
 function startPhonetic() {
   state.module = "phonetic";
@@ -245,6 +248,45 @@ function renderPhonetic() {
 function changePhoneticDirection(value) {
   state.phoneticDirection = value;
   nextPhonetic();
+}
+
+/* ---------------- DOCUMENTS ---------------- */
+
+function renderDocuments() {
+  app.innerHTML = `
+    <div class="app">
+      <div class="quiz-top">
+        <button class="back" onclick="renderHome()">← Home</button>
+        <div class="badge">Documents</div>
+      </div>
+
+      <section class="header">
+        <h1>Documents</h1>
+        <div class="subtitle">Quick reference documents</div>
+      </section>
+
+      <section class="module-grid">
+        <a class="module-card document-link" href="./docs/standing-orders.pdf" target="_blank">
+          <div class="module-title">📄 Standing Orders</div>
+          <div class="module-subtitle">Open PDF</div>
+        </a>
+
+        <a class="module-card document-link" href="./docs/class-13-diary.pdf" target="_blank">
+          <div class="module-title">📄 Class 13 Diary</div>
+          <div class="module-subtitle">Open PDF</div>
+        </a>
+      </section>
+    </div>
+  `;
+}
+
+/* ---------------- SHARED ---------------- */
+
+function reveal() {
+  state.revealed = true;
+
+  if (state.module === "stations") renderStations();
+  if (state.module === "phonetic") renderPhonetic();
 }
 
 renderHome();
