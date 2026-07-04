@@ -4,9 +4,18 @@ let state = {
   module: "home",
   revealed: false,
   current: null,
+
   range: "1-20",
   direction: "number-to-name",
-  phoneticDirection: "letter-to-word"
+  stationOrder: "random",
+  stationIndex: 0,
+
+  phoneticDirection: "letter-to-word",
+  phoneticOrder: "random",
+  phoneticIndex: 0,
+
+  acronymCategory: "all",
+  acronymDirection: "acronym-to-meaning"
 };
 
 function randomItem(items) {
@@ -18,29 +27,29 @@ function renderHome() {
     <div class="app">
       <section class="header">
         <div class="badge">Independent study companion</div>
-        <h1>FRNSW Recruit Trainer</h1>
+        <h1>Firefighter Recruit Trainer</h1>
         <div class="subtitle">Think. Reveal. Self-assess. Repeat.</div>
       </section>
 
       <section class="module-grid">
         <button class="module-card" onclick="startStations()">
-          <div class="module-title">📍 Stations</div>
+          <div class="module-title">NSW STATIONS</div>
           <div class="module-subtitle">Default: 001-020</div>
         </button>
 
         <button class="module-card" onclick="startPhonetic()">
-          <div class="module-title">🔤 Phonetic Alphabet</div>
+          <div class="module-title">PHONETIC ALPHABET</div>
           <div class="module-subtitle">Letter to word recall</div>
         </button>
 
-        <button class="module-card" onclick="renderDocuments()">
-          <div class="module-title">📁 Documents</div>
-          <div class="module-subtitle">Quick reference PDFs</div>
+        <button class="module-card" onclick="startAcronyms()">
+          <div class="module-title">ACRONYMS</div>
+          <div class="module-subtitle">Acronym recall and meanings</div>
         </button>
 
-        <button class="module-card" disabled>
-          <div class="module-title">📖 Acronyms</div>
-          <div class="module-subtitle">Coming next</div>
+        <button class="module-card" onclick="renderDocuments()">
+          <div class="module-title">DOCUMENTS</div>
+          <div class="module-subtitle">Quick reference PDFs</div>
         </button>
       </section>
 
@@ -76,7 +85,17 @@ function getStationPool() {
 
 function nextStation() {
   state.revealed = false;
-  state.current = randomItem(getStationPool());
+
+  const pool = getStationPool();
+
+  if (state.stationOrder === "sequential") {
+    if (state.stationIndex >= pool.length) state.stationIndex = 0;
+    state.current = pool[state.stationIndex];
+    state.stationIndex++;
+  } else {
+    state.current = randomItem(pool);
+  }
+
   renderStations();
 }
 
@@ -118,13 +137,7 @@ function renderStations() {
 
       ${
         state.revealed
-          ? `
-            <div class="rating-grid">
-              <button class="rating" onclick="nextStation()">😊 Knew it</button>
-              <button class="rating" onclick="nextStation()">🤔 Nearly</button>
-              <button class="rating" onclick="nextStation()">❌ Didn't know</button>
-            </div>
-          `
+          ? `<button class="primary" onclick="nextStation()">Next</button>`
           : `<button class="primary" onclick="reveal()">Reveal</button>`
       }
 
@@ -144,6 +157,12 @@ function renderStations() {
           </div>
 
           <div class="field">
+            <label>Question order</label>
+            <select onchange="changeStationOrder(this.value)">
+              <option value="random" ${state.stationOrder === "random" ? "selected" : ""}>Random</option>
+              <option value="sequential" ${state.stationOrder === "sequential" ? "selected" : ""}>Sequential</option>
+            </select>
+          </div>
             <label>Direction</label>
             <select onchange="changeDirection(this.value)">
               <option value="number-to-name" ${state.direction === "number-to-name" ? "selected" : ""}>Number → Station</option>
@@ -167,6 +186,12 @@ function changeDirection(value) {
   nextStation();
 }
 
+function changeStationOrder(value) {
+  state.stationOrder = value;
+  state.stationIndex = 0;
+  nextStation();
+}
+
 /* ---------------- PHONETIC ---------------- */
 
 function startPhonetic() {
@@ -176,7 +201,18 @@ function startPhonetic() {
 
 function nextPhonetic() {
   state.revealed = false;
-  state.current = randomItem(PHONETIC);
+
+  if (state.phoneticOrder === "sequential") {
+    if (state.phoneticIndex >= PHONETIC.length) {
+      state.phoneticIndex = 0;
+    }
+
+    state.current = PHONETIC[state.phoneticIndex];
+    state.phoneticIndex++;
+  } else {
+    state.current = randomItem(PHONETIC);
+  }
+
   renderPhonetic();
 }
 
@@ -218,13 +254,7 @@ function renderPhonetic() {
 
       ${
         state.revealed
-          ? `
-            <div class="rating-grid">
-              <button class="rating" onclick="nextPhonetic()">😊 Knew it</button>
-              <button class="rating" onclick="nextPhonetic()">🤔 Nearly</button>
-              <button class="rating" onclick="nextPhonetic()">❌ Didn't know</button>
-            </div>
-          `
+          ? `<button class="primary" onclick="nextPhonetic()">Next</button>`
           : `<button class="primary" onclick="reveal()">Reveal</button>`
       }
 
@@ -232,6 +262,12 @@ function renderPhonetic() {
         <summary>Settings</summary>
         <div class="settings-panel">
           <div class="field">
+            <label>Question order</label>
+            <select onchange="changePhoneticOrder(this.value)">
+              <option value="random" ${state.phoneticOrder === "random" ? "selected" : ""}>Random</option>
+              <option value="sequential" ${state.phoneticOrder === "sequential" ? "selected" : ""}>Sequential</option>
+            </select>
+          </div>
             <label>Direction</label>
             <select onchange="changePhoneticDirection(this.value)">
               <option value="letter-to-word" ${state.phoneticDirection === "letter-to-word" ? "selected" : ""}>Letter → Word</option>
@@ -247,6 +283,12 @@ function renderPhonetic() {
 
 function changePhoneticDirection(value) {
   state.phoneticDirection = value;
+  nextPhonetic();
+}
+
+function changePhoneticOrder(value) {
+  state.phoneticOrder = value;
+  state.phoneticIndex = 0;
   nextPhonetic();
 }
 
@@ -287,6 +329,116 @@ function reveal() {
 
   if (state.module === "stations") renderStations();
   if (state.module === "phonetic") renderPhonetic();
+  if (state.module === "acronyms") renderAcronyms();
+}
+function startAcronyms() {
+  state.module = "acronyms";
+  state.acronymCategory = state.acronymCategory || "all";
+  state.acronymDirection = state.acronymDirection || "acronym-to-meaning";
+  nextAcronym();
+}
+
+function getAcronymPool() {
+  if (state.acronymCategory === "all") return ACRONYMS;
+  return ACRONYMS.filter(item => item.category === state.acronymCategory);
+}
+
+function nextAcronym() {
+  state.revealed = false;
+  state.current = randomItem(getAcronymPool());
+  renderAcronyms();
+}
+
+function getAcronymPromptAndAnswer() {
+  let direction = state.acronymDirection;
+
+  if (direction === "mixed") {
+    direction = Math.random() > 0.5 ? "acronym-to-meaning" : "meaning-to-acronym";
+  }
+
+  if (direction === "meaning-to-acronym") {
+    return {
+      prompt: state.current.meaning,
+      answer: state.current.acronym
+    };
+  }
+
+  return {
+    prompt: state.current.acronym,
+    answer: state.current.meaning
+  };
+}
+
+function renderAcronyms() {
+  const qa = getAcronymPromptAndAnswer();
+  const categories = [...new Set(ACRONYMS.map(item => item.category))].sort();
+
+  app.innerHTML = `
+    <div class="app">
+      <div class="quiz-top">
+        <button class="back" onclick="renderHome()">← Home</button>
+        <div class="badge">Acronyms</div>
+      </div>
+
+      <section class="card">
+        <div class="label">Question</div>
+        <div class="prompt acronym-prompt">${qa.prompt}</div>
+        ${state.revealed ? `<div class="answer acronym-answer">${qa.answer}</div>` : ""}
+      </section>
+
+      ${
+        state.revealed
+          ? `<button class="primary" onclick="nextAcronym()">Next</button>`
+          : `<button class="primary" onclick="reveal()">Reveal</button>`
+      }
+
+      <details class="settings">
+        <summary>Settings</summary>
+        <div class="settings-panel">
+          <div class="field">
+            <label>Category</label>
+            <select onchange="changeAcronymCategory(this.value)">
+              <option value="all" ${state.acronymCategory === "all" ? "selected" : ""}>All categories</option>
+              ${categories.map(category => `
+                <option value="${category}" ${state.acronymCategory === category ? "selected" : ""}>${category}</option>
+              `).join("")}
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Direction</label>
+            <select onchange="changeAcronymDirection(this.value)">
+              <option value="acronym-to-meaning" ${state.acronymDirection === "acronym-to-meaning" ? "selected" : ""}>Acronym → Meaning</option>
+              <option value="meaning-to-acronym" ${state.acronymDirection === "meaning-to-acronym" ? "selected" : ""}>Meaning → Acronym</option>
+              <option value="mixed" ${state.acronymDirection === "mixed" ? "selected" : ""}>Mixed</option>
+            </select>
+          </div>
+        </div>
+      </details>
+
+      <details class="settings">
+        <summary>Cheat sheet</summary>
+        <div class="settings-panel">
+          ${getAcronymPool().map(item => `
+            <div>
+              <strong>${item.acronym}</strong> - ${item.meaning}
+              <div class="subtitle">${item.category}</div>
+            </div>
+          `).join("")}
+        </div>
+      </details>
+    </div>
+  `;
+}
+
+function changeAcronymCategory(value) {
+  state.acronymCategory = value;
+  nextAcronym();
+}
+
+function changeAcronymDirection(value) {
+  state.acronymDirection = value;
+  nextAcronym();
 }
 
 renderHome();
